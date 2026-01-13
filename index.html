@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 Science Flashcards</title>
+    <!-- Tailwind CSS for layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style>
+        /* Custom Fonts */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+        }
+        
+        /* 3D Flip Animation Logic */
+        .perspective-container {
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* Safari */
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-front {
+            background-color: white;
+            color: #1e1b4b; /* indigo-950 */
+            border-bottom: 8px solid #312e81; /* indigo-900 */
+        }
+
+        .card-back {
+            background-color: #312e81; /* indigo-900 */
+            color: white;
+            transform: rotateY(180deg);
+            border-bottom: 8px solid #1e1b4b; /* indigo-950 */
+        }
+
+        /* Utility for hiding elements properly */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Animation for transitioning between screens */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <div class="max-w-4xl mx-auto w-full px-4 py-8 flex-grow flex flex-col">
+        
+        <!-- Header -->
+        <header class="text-center border-b-4 border-indigo-900 pb-6 mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-indigo-900 tracking-tight mb-2">
+                Grade 7 Science
+            </h1>
+            <p class="text-lg text-indigo-700 italic">
+                Weather, Atmosphere & Instruments
+            </p>
+        </header>
+
+        <!-- Main Content Container -->
+        <main id="app-container" class="flex-grow flex flex-col items-center w-full">
+            
+            <!-- MENU SCREEN -->
+            <div id="menu-screen" class="w-full grid md:grid-cols-2 gap-6 fade-in">
+                
+                <!-- Flashcard Button -->
+                <button onclick="startFlashcards()" class="group relative overflow-hidden bg-white p-8 rounded-xl shadow-lg border-2 border-indigo-100 hover:border-indigo-600 transition-all hover:shadow-2xl text-left w-full">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <i class="ph ph-book-open text-9xl text-indigo-900"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mb-4 text-indigo-900 group-hover:bg-indigo-900 group-hover:text-white transition-colors">
+                            <i class="ph ph-book-open text-3xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold mb-2 text-indigo-900">Flashcards</h2>
+                        <p class="text-slate-600 italic">Master definitions and concepts.</p>
+                    </div>
+                </button>
+
+                <!-- Quiz Button -->
+                <button onclick="startQuiz()" class="group relative overflow-hidden bg-white p-8 rounded-xl shadow-lg border-2 border-amber-100 hover:border-amber-500 transition-all hover:shadow-2xl text-left w-full">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <i class="ph ph-brain text-9xl text-amber-700"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mb-4 text-amber-700 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                            <i class="ph ph-brain text-3xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold mb-2 text-indigo-900">Quiz Mode</h2>
+                        <p class="text-slate-600 italic">Test your knowledge.</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- FLASHCARD SCREEN -->
+            <div id="flashcard-screen" class="w-full hidden fade-in max-w-2xl">
+                <div class="flex items-center justify-between mb-6 w-full">
+                    <button onclick="showMenu()" class="flex items-center text-indigo-700 hover:text-indigo-900 font-bold transition-colors">
+                        <i class="ph ph-caret-left mr-1"></i> Back
+                    </button>
+                    <div id="fc-counter" class="text-indigo-900 font-bold bg-indigo-100 px-4 py-1 rounded-full">
+                        Card 1 / 10
+                    </div>
+                </div>
+
+                <!-- 3D Card Container -->
+                <div class="perspective-container w-full h-80 md:h-96 mb-8">
+                    <div id="card-inner" class="card-inner" onclick="flipCard()">
+                        <!-- Front -->
+                        <div class="card-face card-front border border-slate-200">
+                            <div class="absolute top-4 right-4 text-indigo-200">
+                                <i class="ph ph-question text-4xl"></i>
+                            </div>
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-indigo-500 mb-6">Question</h3>
+                            <p id="fc-question" class="text-2xl md:text-3xl font-bold text-slate-800 leading-relaxed">
+                                Loading...
+                            </p>
+                            <p class="absolute bottom-8 text-indigo-400 text-sm animate-pulse">Click to flip</p>
+                        </div>
+                        <!-- Back -->
+                        <div class="card-face card-back">
+                            <div class="absolute top-4 right-4 text-indigo-300 opacity-50">
+                                <i class="ph ph-check-circle text-4xl"></i>
+                            </div>
+                            <h3 class="text-sm font-bold uppercase tracking-widest text-indigo-300 mb-6">Answer</h3>
+                            <p id="fc-answer" class="text-xl md:text-2xl font-medium leading-relaxed">
+                                Loading...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex justify-center items-center gap-4">
+                    <button onclick="prevCard()" class="p-4 rounded-full bg-white shadow-md border border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 transition-all text-indigo-900">
+                        <i class="ph ph-caret-left text-2xl"></i>
+                    </button>
+                    
+                    <button onclick="flipCard()" class="px-8 py-3 bg-indigo-900 text-white font-bold rounded-full shadow-lg hover:bg-indigo-800 hover:shadow-xl transition-all flex items-center gap-2">
+                        <i class="ph ph-arrows-clockwise text-xl"></i> Flip
+                    </button>
+
+                    <button onclick="nextCard()" class="p-4 rounded-full bg-white shadow-md border border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 transition-all text-indigo-900">
+                        <i class="ph ph-caret-right text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- QUIZ SCREEN -->
+            <div id="quiz-screen" class="w-full hidden fade-in max-w-2xl">
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="showMenu()" class="flex items-center text-indigo-700 hover:text-indigo-900 font-bold transition-colors">
+                        <i class="ph ph-caret-left mr-1"></i> Quit
+                    </button>
+                    <div id="quiz-counter" class="text-indigo-900 font-bold">
+                        Question 1
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-100 h-2">
+                        <div id="quiz-progress" class="bg-indigo-500 h-2 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <div class="p-8">
+                        <h2 id="quiz-question" class="text-2xl font-bold text-slate-900 mb-8 leading-snug">
+                            Question text here?
+                        </h2>
+
+                        <div id="quiz-options" class="space-y-3">
+                            <!-- Options generated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Feedback Area -->
+                    <div id="quiz-feedback" class="bg-slate-50 p-6 border-t border-slate-100 flex justify-between items-center hidden">
+                        <div id="feedback-text" class="font-bold text-slate-700"></div>
+                        <button onclick="nextQuizQuestion()" id="next-quiz-btn" class="px-6 py-2 bg-indigo-900 text-white font-bold rounded-lg hover:bg-indigo-800 transition-colors flex items-center gap-2">
+                            Next <i class="ph ph-caret-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULTS SCREEN -->
+            <div id="results-screen" class="w-full hidden fade-in max-w-lg text-center">
+                <div class="bg-white rounded-2xl shadow-xl p-8 border-t-8 border-indigo-900">
+                    <i class="ph ph-trophy text-6xl text-amber-500 mb-6 inline-block"></i>
+                    <h2 class="text-3xl font-bold text-indigo-900 mb-4">Quiz Complete!</h2>
+                    <div id="final-score" class="text-6xl font-black text-indigo-900 mb-6">
+                        0%
+                    </div>
+                    <p id="score-details" class="text-xl text-slate-600 italic mb-8">
+                        You scored 0 out of 0 correct.
+                    </p>
+                    <div class="flex flex-col gap-3">
+                        <button onclick="startQuiz()" class="w-full py-3 bg-indigo-900 text-white font-bold rounded-lg hover:bg-indigo-800 transition-colors">
+                            Try Again
+                        </button>
+                        <button onclick="showMenu()" class="w-full py-3 bg-white text-indigo-900 border-2 border-indigo-100 font-bold rounded-lg hover:bg-indigo-50 transition-colors">
+                            Back to Menu
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <footer class="mt-12 text-center text-slate-400 text-sm italic">
+            Grade 7 Science Practice App
+        </footer>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // DATA SET
+        const database = [
+            { q: "What is the definition of weather?", a: "The state of the atmosphere (hot/cold, wet/dry, windy/calm, clear/cloudy)." },
+            { q: "In which layer of the atmosphere does most weather happen?", a: "The troposphere." },
+            { q: "List the six main components of weather.", a: "Air temperature, atmospheric pressure, wind, humidity, cloudiness, and precipitation." },
+            { q: "What does air temperature measure?", a: "It is a measure of the hotness or coldness of the atmosphere." },
+            { q: "What is the main source of heat on Earth?", a: "The Sun, through solar radiation." },
+            { q: "What phenomenon is caused by the Earth spinning on its axis?", a: "Day and night." },
+            { q: "At what angle is the Earth's axis tilted from a vertical line?", a: "23.5 degrees." },
+            { q: "What is the primary cause of the seasons on Earth?", a: "The tilt of the Earth's axis (23.5 degrees) as it orbits the Sun." },
+            { q: "Why is it summer in the hemisphere tilted towards the Sun?", a: "Because that hemisphere gets more direct heat from the Sun's rays." },
+            { q: "What season occurs in the hemisphere where the Sun's rays hit at a low angle?", a: "Cool weather or winter." },
+            { q: "When the Northern Hemisphere experiences summer, what season is it in the Southern Hemisphere?", a: "Winter." },
+            { q: "What percentage of incoming solar radiation penetrates the atmosphere and reaches the Earth's surface?", a: "Approximately 51%." },
+            { q: "What percentage of solar radiation is reflected back into space by gases, clouds, and Earth's surface?", a: "A total of 30%." },
+            { q: "What percentage of solar radiation is absorbed by atmospheric gases and clouds?", a: "Approximately 19%." },
+            { q: "In June, why does the Northern Hemisphere experience summer?", a: "Because it is tilted to face the Sun." },
+            { q: "In December, why does the Northern Hemisphere experience winter?", a: "Because it is tilted away from the Sun." },
+            { q: "During which two months does the Sun shine equally on the Southern and Northern Hemispheres?", a: "March and September." },
+            { q: "What is the relationship between altitude and air temperature in the troposphere?", a: "The higher the altitude, the cooler the air temperature." },
+            { q: "Why is Mount Kilimanjaro's peak covered with snow despite being in a tropical zone?", a: "Because of its high altitude (5,895 meters above sea level)." },
+            { q: "How do clouds affect Earth's temperature during the day?", a: "They block light and heat from the Sun, making it cooler." },
+            { q: "How do clouds affect Earth's temperature at night?", a: "They trap radiated heat and send it back to Earth, making it warmer." },
+            { q: "Why do deserts experience very high temperatures during the day?", a: "Because the clear sky allows them to receive a large amount of solar radiation." },
+            { q: "Why do deserts become very cold at night?", a: "Because there are no clouds to reflect the heat back to the surface." },
+            { q: "Which heats up and radiates heat faster: land or water?", a: "Land." },
+            { q: "How do light-colored areas like glaciers affect local temperature?", a: "They reflect heat well, resulting in lower temperatures." },
+            { q: "How do dark-colored areas like soil and forests affect local temperature?", a: "They absorb heat well, resulting in higher temperatures." },
+            { q: "What is a Six's thermometer also known as?", a: "A maximum-minimum thermometer." },
+            { q: "What is the purpose of a Six's thermometer?", a: "It gives the current, highest, and lowest temperature for a given time." },
+            { q: "Where should a thermometer be placed to measure air temperature accurately?", a: "In a Stevenson screen." },
+            { q: "Why is a Stevenson screen painted white?", a: "To reflect heat radiation." },
+            { q: "What is the purpose of the louvered sides on a Stevenson screen?", a: "To allow free air movement while avoiding direct sunlight." },
+            { q: "What is the definition of atmospheric pressure?", a: "The force exerted by the weight of the air on the surface of the Earth." },
+            { q: "How does air density affect atmospheric pressure?", a: "Higher density (packed molecules) results in higher atmospheric pressure." },
+            { q: "How does air temperature affect atmospheric pressure?", a: "When temperature rises, molecules spread out, resulting in low pressure." },
+            { q: "What is the relationship between altitude and atmospheric pressure?", a: "Atmospheric pressure decreases at higher altitudes." },
+            { q: "Why is there less atmospheric pressure at higher altitudes?", a: "Because there is less air at high levels." },
+            { q: "What instrument is used to measure atmospheric pressure?", a: "A barometer." },
+            { q: "What is the value of 1 atmosphere (atm) of pressure?", a: "The air pressure at sea level at 15°C." },
+            { q: "Which type of barometer uses a sealed metal chamber that expands/contracts?", a: "Aneroid barometer." },
+            { q: "In a mercury barometer, what causes the mercury level to rise or fall?", a: "The pressure of the air outside pushing down on the pool of mercury." },
+            { q: "What is a barograph?", a: "A device that continuously records atmospheric pressure over time in a graph form." },
+            { q: "The working principle of a barograph is the same as which other type of barometer?", a: "An aneroid barometer." }
+        ];
+
+        // GLOBAL STATE
+        let currentMode = 'menu';
+        let flashcardIndex = 0;
+        let flashcardDeck = [];
+        
+        let quizQuestions = [];
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        // UTILITIES
+        const shuffle = (array) => {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        };
+
+        const getEl = (id) => document.getElementById(id);
+        const hideEl = (id) => getEl(id).classList.add('hidden');
+        const showEl = (id) => getEl(id).classList.remove('hidden');
+
+        // NAVIGATION
+        function showMenu() {
+            hideEl('flashcard-screen');
+            hideEl('quiz-screen');
+            hideEl('results-screen');
+            showEl('menu-screen');
+            currentMode = 'menu';
+        }
+
+        // --- FLASHCARD LOGIC ---
+
+        function startFlashcards() {
+            hideEl('menu-screen');
+            showEl('flashcard-screen');
+            flashcardDeck = shuffle([...database]);
+            flashcardIndex = 0;
+            renderFlashcard();
+        }
+
+        function renderFlashcard() {
+            // Reset flip
+            getEl('card-inner').classList.remove('is-flipped');
+            
+            // Update content after a short delay so the user doesn't see the text change before the flip resets (if needed)
+            const card = flashcardDeck[flashcardIndex];
+            getEl('fc-question').innerText = card.q;
+            getEl('fc-answer').innerText = card.a;
+            getEl('fc-counter').innerText = `Card ${flashcardIndex + 1} / ${flashcardDeck.length}`;
+        }
+
+        function flipCard() {
+            getEl('card-inner').classList.toggle('is-flipped');
+        }
+
+        function nextCard() {
+            getEl('card-inner').classList.remove('is-flipped');
+            setTimeout(() => {
+                flashcardIndex = (flashcardIndex + 1) % flashcardDeck.length;
+                renderFlashcard();
+            }, 200);
+        }
+
+        function prevCard() {
+            getEl('card-inner').classList.remove('is-flipped');
+            setTimeout(() => {
+                flashcardIndex = (flashcardIndex - 1 + flashcardDeck.length) % flashcardDeck.length;
+                renderFlashcard();
+            }, 200);
+        }
+
+        // --- QUIZ LOGIC ---
+
+        function startQuiz() {
+            hideEl('menu-screen');
+            hideEl('results-screen');
+            showEl('quiz-screen');
+            
+            // Prepare 10 questions
+            const shuffled = shuffle([...database]);
+            const selected = shuffled.slice(0, 10);
+            
+            quizQuestions = selected.map(item => {
+                // Find 3 distractors
+                const others = database.filter(d => d.q !== item.q);
+                const distractors = shuffle(others).slice(0, 3).map(d => d.a);
+                const options = shuffle([...distractors, item.a]);
+                return { ...item, options };
+            });
+
+            quizIndex = 0;
+            quizScore = 0;
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            if (quizIndex >= quizQuestions.length) {
+                endQuiz();
+                return;
+            }
+
+            quizAnswered = false;
+            hideEl('quiz-feedback');
+            
+            const q = quizQuestions[quizIndex];
+            getEl('quiz-question').innerText = q.q;
+            getEl('quiz-counter').innerText = `Question ${quizIndex + 1} of ${quizQuestions.length}`;
+            
+            // Progress Bar
+            const pct = (quizIndex / quizQuestions.length) * 100;
+            getEl('quiz-progress').style.width = `${pct}%`;
+
+            const optionsContainer = getEl('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border-2 border-slate-100 hover:border-indigo-300 hover:bg-indigo-50 text-slate-700 transition-all font-medium text-lg relative flex items-center";
+                btn.onclick = () => handleAnswer(opt, btn, q.a);
+                
+                // Letter badge
+                const badge = document.createElement('span');
+                badge.className = "w-8 h-8 rounded-full border-2 border-current flex items-center justify-center mr-4 text-sm font-bold opacity-50 shrink-0";
+                badge.innerText = String.fromCharCode(65 + idx);
+                
+                const text = document.createElement('span');
+                text.innerText = opt;
+
+                btn.appendChild(badge);
+                btn.appendChild(text);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedOpt, btnElement, correctOpt) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const allBtns = getEl('quiz-options').children;
+
+            if (selectedOpt === correctOpt) {
+                quizScore++;
+                btnElement.classList.remove('border-slate-100', 'text-slate-700');
+                btnElement.classList.add('border-green-500', 'bg-green-50', 'text-green-900');
+                getEl('feedback-text').innerText = "Correct! 🎉";
+                getEl('feedback-text').className = "font-bold text-green-700";
+            } else {
+                btnElement.classList.remove('border-slate-100', 'text-slate-700');
+                btnElement.classList.add('border-red-500', 'bg-red-50', 'text-red-900');
+                
+                // Highlight correct one
+                for (let btn of allBtns) {
+                    if (btn.innerText.includes(correctOpt)) {
+                        btn.classList.remove('border-slate-100', 'text-slate-700');
+                        btn.classList.add('border-green-500', 'bg-green-50', 'text-green-900');
+                    }
+                }
+                getEl('feedback-text').innerText = "Oops! Check the correct answer.";
+                getEl('feedback-text').className = "font-bold text-red-700";
+            }
+
+            // Disable all buttons
+            for (let btn of allBtns) {
+                btn.disabled = true;
+                btn.classList.add('cursor-default');
+            }
+
+            // Show Next Button
+            showEl('quiz-feedback');
+            
+            // Update button text if last question
+            if(quizIndex === quizQuestions.length - 1) {
+                getEl('next-quiz-btn').innerHTML = 'Finish <i class="ph ph-trophy"></i>';
+            } else {
+                getEl('next-quiz-btn').innerHTML = 'Next <i class="ph ph-caret-right"></i>';
+            }
+        }
+
+        function nextQuizQuestion() {
+            quizIndex++;
+            renderQuizQuestion();
+        }
+
+        function endQuiz() {
+            hideEl('quiz-screen');
+            showEl('results-screen');
+            
+            const pct = Math.round((quizScore / quizQuestions.length) * 100);
+            getEl('final-score').innerText = `${pct}%`;
+            getEl('score-details').innerText = `You scored ${quizScore} out of ${quizQuestions.length} correct.`;
+        }
+
+    </script>
+</body>
+</html>
